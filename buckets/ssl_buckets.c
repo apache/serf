@@ -32,6 +32,7 @@
 #include <apr_version.h>
 #include <apr_atomic.h>
 
+#include <openssl/asn1.h>
 #include <openssl/bio.h>
 #include <openssl/ssl.h>
 #include <openssl/err.h>
@@ -76,6 +77,10 @@ DEFINE_STACK_OF(EVP_PKEY)
 
 #ifdef SERF_NO_SSL_ASN1_STRING_GET0_DATA
 #define ASN1_STRING_get0_data(asn1string) (ASN1_STRING_data(asn1string))
+#endif
+
+#ifdef SERF_NO_SSL_ASN1_STRING_GET_LENGTH
+#define ASN1_STRING_get_length(asn1string) (ASN1_STRING_length(asn1string))
 #endif
 
 /* OpenSSL 4.0 adds 'const' qualifiers to pointer arguments and return values */
@@ -842,7 +847,7 @@ get_subject_alt_names(apr_array_header_t **san_arr, X509 *ssl_cert,
                 {
                     const char *const data =
                         (const char*)ASN1_STRING_get0_data(nm->d.ia5);
-                    const int length = ASN1_STRING_length(nm->d.ia5);
+                    const int length = ASN1_STRING_get_length(nm->d.ia5);
 
                     if (copy_action == ErrorOnNul && strlen(data) != length)
                         return SERF_ERROR_SSL_CERT_FAILED;
@@ -932,7 +937,7 @@ static apr_status_t validate_cert_hostname(X509 *server_cert, apr_pool_t *pool)
         asn1 = get_first_name_entry_data(subject, NID_commonName);
         if (asn1) {
             const char *const data = (const char*)ASN1_STRING_get0_data(asn1);
-            const int length = ASN1_STRING_length(asn1);
+            const int length = ASN1_STRING_get_length(asn1);
             if (data && length >= 0 && length != strlen(data))
                 return SERF_ERROR_SSL_CERT_FAILED;
         }
@@ -2702,7 +2707,7 @@ set_X500_name_entry(const_X509_NAME_p org, int nid,
     const ASN1_STRING *const asn1 = get_first_name_entry_data(org, nid);
     if (asn1) {
         const char *const data = (const char*)ASN1_STRING_get0_data(asn1);
-        const int length = ASN1_STRING_length(asn1);
+        const int length = ASN1_STRING_get_length(asn1);
         apr_hash_set(tgt, key, APR_HASH_KEY_STRING,
                      pstrdup_escape_nul_bytes(data, length, pool));
     }
@@ -3389,7 +3394,7 @@ convert_asn1_generalized_time(ASN1_GENERALIZEDTIME *asn1_time,
     if (ASN1_STRING_type(asn1_time) != V_ASN1_GENERALIZEDTIME)
         return 0;
 
-    len = ASN1_STRING_length(asn1_time);
+    len = ASN1_STRING_get_length(asn1_time);
     data = ASN1_STRING_get0_data(asn1_time);
     date = apr_pstrndup(scratch_pool, data, len);
 
