@@ -311,7 +311,7 @@ struct serf_ssl_certificate_t {
 
 static void disable_compression(serf_ssl_context_t *ssl_ctx);
 static char *
-    pstrdup_escape_nul_bytes(const char *buf, int len, apr_pool_t *pool);
+    pstrdup_escape_nul_bytes(const char *buf, apr_size_t len, apr_pool_t *pool);
 
 static const char *ssl_get_selected_protocol(serf_ssl_context_t *context);
 
@@ -847,7 +847,7 @@ get_subject_alt_names(apr_array_header_t **san_arr, X509 *ssl_cert,
                 {
                     const char *const data =
                         (const char*)ASN1_STRING_get0_data(nm->d.ia5);
-                    const int length = ASN1_STRING_get_length(nm->d.ia5);
+                    const apr_size_t length = ASN1_STRING_get_length(nm->d.ia5);
 
                     if (copy_action == ErrorOnNul && strlen(data) != length)
                         return SERF_ERROR_SSL_CERT_FAILED;
@@ -937,7 +937,7 @@ static apr_status_t validate_cert_hostname(X509 *server_cert, apr_pool_t *pool)
         asn1 = get_first_name_entry_data(subject, NID_commonName);
         if (asn1) {
             const char *const data = (const char*)ASN1_STRING_get0_data(asn1);
-            const int length = ASN1_STRING_get_length(asn1);
+            const apr_size_t length = ASN1_STRING_get_length(asn1);
             if (data && length >= 0 && length != strlen(data))
                 return SERF_ERROR_SSL_CERT_FAILED;
         }
@@ -2662,9 +2662,10 @@ serf_ssl_context_t *serf_bucket_ssl_encrypt_context_get(
  * The returned string is allocated in POOL.
  */
 static char *
-pstrdup_escape_nul_bytes(const char *buf, int len, apr_pool_t *pool)
+pstrdup_escape_nul_bytes(const char *buf, apr_size_t len, apr_pool_t *pool)
 {
-    int i, nul_count = 0;
+    apr_size_t i;
+    apr_size_t nul_count = 0;
     char *ret;
 
     /* First determine if there are any nul bytes in the string. */
@@ -2682,6 +2683,13 @@ pstrdup_escape_nul_bytes(const char *buf, int len, apr_pool_t *pool)
          * 2 times the number of nulls (for two digit hex code for
          * the value) + the trailing null. */
         char *pos;
+
+        /* Pre-emptively check for integer arithmetic overflow. */
+        if (nul_count >= APR_SIZE_MAX / 2 - 1
+            || APR_SIZE_MAX - len <= 2 * nul_count + 1) {
+            return NULL;
+        }
+
         ret = pos = apr_palloc(pool, len + 2 * nul_count + 1);
         for (i = 0; i < len; i++) {
             if (buf[i] != '\0') {
@@ -2707,9 +2715,10 @@ set_X500_name_entry(const_X509_NAME_p org, int nid,
     const ASN1_STRING *const asn1 = get_first_name_entry_data(org, nid);
     if (asn1) {
         const char *const data = (const char*)ASN1_STRING_get0_data(asn1);
-        const int length = ASN1_STRING_get_length(asn1);
-        apr_hash_set(tgt, key, APR_HASH_KEY_STRING,
-                     pstrdup_escape_nul_bytes(data, length, pool));
+        const apr_size_t length = ASN1_STRING_get_length(asn1);
+        const char *const esc = pstrdup_escape_nul_bytes(data, length, pool);
+        if (esc != NULL)
+            apr_hash_set(tgt, key, APR_HASH_KEY_STRING, esc);
     }
 }
 
@@ -3388,7 +3397,7 @@ convert_asn1_generalized_time(ASN1_GENERALIZEDTIME *asn1_time,
     apr_time_exp_t xt = { 0 };
     const void *data;
     char *date;
-    int len;
+    apr_size_t len;
     char tz;
 
     if (ASN1_STRING_type(asn1_time) != V_ASN1_GENERALIZEDTIME)
