@@ -24,6 +24,7 @@ jobs:
         include:
           - os: "ubuntu-26.04"
             extra-depends: libbrotli-dev libkrb5-dev libunbound-dev
+            extra-build-flags: BROTLI=/usr GSSAPI=/usr UNBOUND=/usr
       fail-fast: false
 
     runs-on: ${{ matrix.os }}
@@ -36,7 +37,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Build
-        run: scons BROTLI=/usr GSSAPI=/usr
+        run: scons ${{ matrix.extra-build-flags }}
 
       - name: Check
         run: scons check
