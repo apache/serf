@@ -20,8 +20,16 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [ "ubuntu-22.04", "ubuntu-24.04" ]
-        build-type: [Debug, Release]
+        os: [ "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04-arm" ]
+        build-type: ["Release"]
+        extra-depends: []
+        include:
+          - os: "ubuntu-26.04"
+            build-type: "Release"
+            extra-depends: libbrotli-dev libkrb5-dev libunbound-dev
+          - os: "ubuntu-26.04"
+            build-type: "Debug"
+            extra-depends: libbrotli-dev libkrb5-dev libunbound-dev
       fail-fast: false
 
     runs-on: ${{ matrix.os }}
@@ -29,7 +37,7 @@ jobs:
       - name: Install prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install libapr1 libapr1-dev libaprutil1 libaprutil1-dev zlib1g zlib1g-dev libssl-dev
+          sudo apt-get install -y libapr1-dev libaprutil1-dev libssl-dev zlib1g-dev ${{ matrix.extra-depends }}
 
       - uses: actions/checkout@v6
 
