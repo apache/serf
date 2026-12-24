@@ -22,7 +22,6 @@ jobs:
       matrix:
         os: [ "ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04-arm" ]
         build-type: ["Release"]
-        extra-depends: []
         include:
           - os: "ubuntu-26.04"
             build-type: "Release"

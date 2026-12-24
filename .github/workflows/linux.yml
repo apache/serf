@@ -21,7 +21,6 @@ jobs:
     strategy:
       matrix:
         os: [ "ubuntu-22.04", "ubuntu-24.04" ]
-        extra-depends: []
         include:
           - os: "ubuntu-26.04"
             extra-depends: libbrotli-dev libkrb5-dev libunbound-dev
