@@ -22,6 +22,7 @@
 #define AUTH_H
 
 #include "serf_private.h"
+#include "auth_spnego.h"        /* For SERF_HAVE_SPNEGO */
 
 #ifdef __cplusplus
 extern "C" {
