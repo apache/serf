@@ -432,6 +432,20 @@ pc_private_libs = []
 win_std_libs = []
 
 if sys.platform == 'win32':
+  def find_major_minor_version(header, major_rx, major_group, minor_rx, minor_group):
+    major = 0
+    minor = 0
+    with open(header, 'r') as vfd:
+      for line in vfd:
+        m = major_rx.match(line)
+        if m:
+          major = int(m.group(major_group))
+          continue
+        m = minor_rx.match(line)
+        if m:
+          minor = int(m.group(minor_group))
+    return major, minor
+
   source_layout = env.get('SOURCE_LAYOUT', None)
   win_std_libs = ['crypt32.lib', 'mswsock.lib', 'rpcrt4.lib',
                   'secur32.lib', 'ws2_32.lib']
@@ -455,19 +469,10 @@ if sys.platform == 'win32':
       apuversion = os.path.join(apu, 'include', 'apr-1', 'apu_version.h')
 
     if os.path.isfile(apuversion):
-      apu_major = 0
-      apu_minor = 0
-      with open(apuversion, 'r') as vfd:
-        major_rx = re.compile(r'^\s*#\s*define\s+APU_MAJOR_VERSION\s+(\d+)')
-        minor_rx = re.compile(r'^\s*#\s*define\s+APU_MINOR_VERSION\s+(\d+)')
-        for line in vfd:
-          m = major_rx.match(line)
-          if m:
-            apu_major = int(m.group(1))
-            continue
-          m = minor_rx.match(line)
-          if m:
-            apu_minor = int(m.group(1))
+      apu_major, apu_minor = find_major_minor_version(
+        apuversion,
+        re.compile(r'^\s*#\s*define\s+APU_MAJOR_VERSION\s+(\d+)'), 1,
+        re.compile(r'^\s*#\s*define\s+APU_MINOR_VERSION\s+(\d+)'), 1)
       print('Found APR-Util version %d.%d' % (apu_major, apu_minor))
       if apu_major >= 2 or apu_major == 1 and apu_minor >= 6:
         expat_lib_name = 'expat.lib'
@@ -507,15 +512,30 @@ if sys.platform == 'win32':
     pc_private_libs.append('/'.join([expat, expat_lib_name]))
 
   # zlib
-  env.Append(LIBS=['zlib.lib'])
+  # Since 1.4, the name of the library is libz.lib, not zlib.lib.
+  zlibh = os.path.join(zlib, 'include', 'zlib.h')
+  if os.path.isfile(zlibh):
+    zlib_major, zlib_minor = find_major_minor_version(
+      zlibh,
+      re.compile(r'^\s*#\s*define\s+ZLIB_VER_MAJOR\s+(\d+)'), 1,
+      re.compile(r'^\s*#\s*define\s+ZLIB_VER_MINOR\s+(\d+)'), 1)
+    print('Found ZLib version %d.%d' % (zlib_major, zlib_minor))
+    if zlib_major >= 2 or zlib_major == 1 and zlib_minor >= 4:
+      zlib_lib_name = 'libz.lib'
+    else:
+      zlib_lib_name = 'zlib.lib'
+  else:
+    print("Warning: Missing header " + zlibh)
+
+  env.Append(LIBS=[zlib_lib_name])
   if not source_layout:
     env.Append(CPPPATH=['$ZLIB/include'],
                LIBPATH=['$ZLIB/lib'])
-    pc_private_libs.append('$ZLIB/lib/zlib.lib')
+    pc_private_libs.append('$ZLIB/lib/' + zlib_lib_name)
   else:
     env.Append(CPPPATH=['$ZLIB'],
                LIBPATH=['$ZLIB'])
-    pc_private_libs.append('$ZLIB/zlib.lib')
+    pc_private_libs.append('$ZLIB/' + zlib_lib_name)
 
   # openssl
   if not source_layout:
