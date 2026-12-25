@@ -1426,9 +1426,11 @@ static void test_ssl_revoked_server_cert(CuTest *tc)
        certificate. OpenSSL may call the application multiple times per depth,
        e.g. once to tell that the cert is revoked, and a second time to tell
        that the certificate itself is valid. */
-#if SERF__OPENSSL_VERSION_PREREQ(3, 6)
+#if SERF__OPENSSL_VERSION_PREREQ(3, 6) \
+    || OPENSSL_VERSION_NUMBER >= ((3 << 28) | (5 << 20) | (10 << 4) | 0x0L)
     /* In OpenSSL 3.6, error handling changed so that only the
-       first instance of CERT_UNABLE_TO_GET_CRL is reported. */
+       first instance of CERT_UNABLE_TO_GET_CRL is reported.
+       This change was backported to the 3.5 LTS stream in 3.5.10. */
     CuAssertStrEquals(tc,
         "cert_cb: failures = CERT_REVOKED, cert = (CN=localhost, depth=0)\n"
         "cert_cb: failures = CERT_UNABLE_TO_GET_CRL, cert = (CN=Serf CA, depth=1)\n"
