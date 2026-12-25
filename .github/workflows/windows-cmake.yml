@@ -7,7 +7,7 @@ on:
       - CHANGES
       - LICENSE
       - NOTICE
-      - README
+      - README.md
       - SConstruct
       - design-guide.txt
   pull_request:
