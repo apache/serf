@@ -37,6 +37,7 @@
 #include <apr_strings.h>
 #include <apr_uri.h>
 #include <apr_lib.h>
+#include <apr_version.h>
 
 #include <stdlib.h>
 
