@@ -68,7 +68,7 @@ jobs:
       - name: Restore vcpkg/installed from stash
         uses: apache/infrastructure-actions/stash/restore@main
         with:
-          key: 'vcpkg_installed_${{ matrix.triplet }}'
+          key: 'vcpkg_installed_${{ matrix.triplet }}_${{ matrix.os }}'
           path: 'C:/vcpkg/installed/'
 
       - name: Install dependencies
@@ -77,7 +77,7 @@ jobs:
       - name: Save vcpkg/installed to stash for next run
         uses: apache/infrastructure-actions/stash/save@main
         with:
-          key: 'vcpkg_installed_${{ matrix.triplet }}'
+          key: 'vcpkg_installed_${{ matrix.triplet }}_${{ matrix.os }}'
           path: 'C:/vcpkg/installed/'
 
       - uses: actions/checkout@v6
