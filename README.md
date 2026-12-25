@@ -49,28 +49,28 @@ directly.
 Alternatively, create a virtual Python environment and install SCons via
 pip (replace the path `~/scons_venv` with your preferred path):
 
-    ```shell
+```shell
     python3 -m venv ~/scons_venv
     ~/scons_venv/bin/pip install scons
-    ```
+```
 
 In the build instructions below, make sure to include the full path to your
 virtual environment:
 
-    ```shell
+```shell
     ~/scons_venv/bin/scons [...see below...]
-    ```
+```
 
 #### 2.2.1 Building Apache Serf using SCons
 
 To build serf:
 
-    ```shell
+```shell
     scons PREFIX=/path/to/prefix \
           APR=/path/to/apr APU=/path/to/apr-util \
           OPENSSL=/path/to/openssl ZLIB=/path/to/zlib \
           BROTLI=/path/to/brotli GSSAPI=/path/to/kerberos
-    ```
+```
 
 The switches are recorded into `.saved_config`, so they only need to be
 specified the first time scons is run.
@@ -108,65 +108,65 @@ which Serf uses by default on that platform.
 If you wish to use VPATH-style builds (where objects are created in a
 distinct directory from the source), you can use:
 
-    ```shell
+```shell
     scons -Y /path/to/serf/source
-    ```
+```
 
 If you plan to install the library on a system that uses different
 paths for architecture dependent files, specify `LIBDIR`. `LIBDIR` defaults
 to `/usr/local/lib` otherwise. Example for a 64 bit GNU/Linux system:
 
-    ```shell
+```shell
     scons PREFIX=/usr/ LIBDIR=/usr/lib64
-    ```
+```
 
 At any point, the current settings can be examined:
 
-    ```shell
+```shell
     scons --help
-    ```
+```
 
 #### 2.2.2 Running the test suite
 
-    ```shell
+```shell
     scons check
-    ```
+```
 
 Some tests take a long time to run, for example a 4GB request. These can
 be enabled by passing `ENABLE_SLOW_TESTS` on the command line:
 
-    ```shell
+```shell
     scons check ENABLE_SLOW_TESTS=1
-    ```
+```
 
 #### 2.2.3 Installing Apache Serf
 
-    ```shell
+```shell
     scons install
-    ```
+```
 
 Note that the `PREFIX` variable should have been specified in a previous
 invocation of scons (and saved into `.saved_config`), or it can be
 specified on the install command line:
 
-    ```shell
+```shell
     scons PREFIX=/some/path install
-    ```
+```
 
 Distribution package maintainers regularly install to a buildroot, and
 would normally use something like below in their build systems, with
 placeholders for the specific paths:
 
-    ```shell
+```shell
     scons PREFIX=/usr/ LIBDIR=/usr/lib64
     scons install --install-sandbox=/path/to/buildroot
-    ```
+```
 
 #### 2.2.4 Cleaning up the build
 
-    ```shell
+```shell
     scons -c
-    ```
+```
 
 ### 2.3 CMake build system
 
@@ -176,49 +176,49 @@ trunk and it will be included in the 1.5 release.
 
 The process for building on Unix and Windows is the same.
 
-    ```shell
+```shell
     cmake -B out [build options]
     cmake --build out
-    ```
+```
 
 or, with a multi-config generator:
 
-    ```shell
+```shell
     cmake --build out --config Release
-    ```
+```
 
 `out` in the commands above is the build directory used by CMake.
 
 Build options can be added, for example:
 
-    ```shell
+```shell
     cmake -B out -DCMAKE_INSTALL_PREFIX=/usr/local/serf -DSKIP_TESTS=ON
-    ```
+```
 
 Build options can be listed using:
 
-    ```shell
+```shell
     cmake -LH
-    ```
+```
 
 By default, CMake will look for dependencies in `${CMAKE_SEARCH_PREFIX}`,
 which you can override on the command line, e.g.::
 
-    ```shell
+```shell
     cmake -DCMAKE_SEARCH_PREFIX=/opt
-    ```
+```
 
 The search for each the five dependencies can be modified by setting their
 `*_ROOT` CMake variables (note that variable name case is important):
 
-    ```shell
+```shell
     cmake -DAPR_ROOR=/path/to/apr \
           -DAPRUtil_ROOT=/path/to/apr-util \
           -DOPENSSL_ROOT_DIR=/path/to/openssl \
           -DZLIB_ROOT=/path/to/zlib \
           -DBrotli_ROOT=/path/to/brotli \
           -DGSSAPI_ROOT=/path/to/kerberos5
-    ```
+```
 
 #### 2.3.1 MacOS specifics
 
@@ -245,11 +245,11 @@ which then could be installed via a single command.
 To start using it, download the registry from GitHub, bootstrap
 vcpkg, and install the dependencies:
 
-    ```shell
+```shell
     git clone https://github.com/microsoft/vcpkg
     cd vcpkg && .\bootstrap-vcpkg.bat -disableMetrics
     .\vcpkg install apr apr-util [any other dependency]
-    ```
+```
 
 After this is done, `vcpkg` can be integrated into CMake by setting
 the vcpkg toolchain in the `CMAKE_TOOLCHAIN_FILE` option. In order to
@@ -257,52 +257,52 @@ do this with Visual Studio, open the CMake cache editor as explained in
 the previous step, and put the following into the "CMake toolchain
 file" field where `VCPKG_ROOT` is the path to the vcpkg registry:
 
-    ```shell
+```shell
     <VCPKG_ROOT>/scripts/buildsystems/vcpkg.cmake
-    ```
+```
 
 #### 2.3.3 Running the test suite
 
 To run the test suite, go to the CMake output directory, then:
 
-    ```shell
+```shell
     ctest
-    ```
+```
 
 or, with a multi-config generator:
 
-    ```shell
+```shell
     ctest -C Release
-    ```
+```
 
 This is equivalent to:
 
-    ```shell
+```shell
     cmake --build out --target test
-    ```
+```
 
 or:
 
-    ```shell
+```shell
     cmake --build out --config Release --target test
-    ```
+```
 
 or, on Windows using the Visual Studio generator:
 
-    ```shell
+```shell
     cmake --build out --config Release --target run_tests
-    ```
+```
 
 Some tests take a long time to run, for example a 4GB request. These can
 be enabled by passing ENABLE_SLOW_TESTS on the command line:
 
-    ```shell
+```shell
     cmake -DENABLE_SLOW_TESTS=ON
-    ```
+```
 
 #### 2.3.4 Installing Apache Serf
 
-    ```shell
+```shell
     cmake --build out --target install
     cmake --build out --config Release --target install
-    ```
+```
