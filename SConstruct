@@ -24,15 +24,30 @@ import sys
 import os
 import re
 
+
+# Import and define symbols to make Python-aware type checkers in editors
+# happy. This block is skipped when SConstruct is loaded by 'scons' since
+# in that case globals() are already set up.
+if 'EnsureSConsVersion' not in globals():
+  from SCons.Script import *
+  from SCons.Script.SConscript import *
+  def File(name):
+    return FS(os.path.dirname(__file__)).File(name, None, False)
+  def Glob(*_) -> list[str]:
+    return []
+  def Help(*_) -> None:
+    pass
+
+
 EnsureSConsVersion(2,3,0)
 
 
 # Compatibility with old versions of SCons
-try:
+if sys.version_info.major < 3:
   # Python 2 / SCons 2.3.0 etc.
   from cStringIO import StringIO
   print("warning: replaced StringIO() for Python version < 3.")
-except ImportError:
+else:
   # Python 3
   from io import StringIO
 
@@ -215,7 +230,7 @@ if sys.platform == 'win32':
     )
 
 env = Environment(variables=opts,
-                  tools=('default', 'textfile',),
+                  tools=['default', 'textfile'],
                   CPPPATH=['.', ],
                   )
 
@@ -244,6 +259,8 @@ if export_generator.target is None:
   export_generator = None
 else:
   def generate_exports(target, source, env):
+    if export_generator is None:
+      raise ValueError('export_generator is not defined')
     for target_path in (str(t) for t in target):
       stream = open(target_path, 'wt')
       export_generator.generate(stream, *(str(s) for s in source))
@@ -254,12 +271,14 @@ else:
                           src_suffix='.h')
   })
 
-match = re.search('SERF_MAJOR_VERSION ([0-9]+).*'
-                  'SERF_MINOR_VERSION ([0-9]+).*'
-                  'SERF_PATCH_VERSION ([0-9]+)',
-                  env.File('serf.h').get_contents().decode('utf-8'),
-                  re.DOTALL)
-MAJOR, MINOR, PATCH = [int(x) for x in match.groups()]
+matched = re.search('SERF_MAJOR_VERSION ([0-9]+).*'
+                    'SERF_MINOR_VERSION ([0-9]+).*'
+                    'SERF_PATCH_VERSION ([0-9]+)',
+                    env.File('serf.h').get_contents().decode('utf-8'),
+                    re.DOTALL)
+if matched is None:
+  raise ValueError('No version info found in serf.h')
+MAJOR, MINOR, PATCH = [int(x) for x in matched.groups()]
 env.Append(MAJOR=str(MAJOR))
 env.Append(MINOR=str(MINOR))
 env.Append(PATCH=str(PATCH))
