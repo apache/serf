@@ -33,10 +33,10 @@ if 'EnsureSConsVersion' not in globals():
   from SCons.Script.SConscript import *
   def File(name):
     return FS(os.path.dirname(__file__)).File(name, None, False)
-  def Glob(*_) -> list[str]:
+  def Glob(*_):
     return []
-  def Help(*_) -> None:
-    pass
+  def Help(*_):
+    return None
 
 
 EnsureSConsVersion(2,3,0)
