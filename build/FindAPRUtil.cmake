@@ -136,6 +136,11 @@ else(APR_CONTAINS_APRUTIL)
     VERSION_VAR APRUTIL_VERSION)
 
   if(APRUtil_FOUND)
+    if(APRUTIL_VERSION VERSION_LESS "1.3.0")
+      message(FATAL_ERROR
+        "Serf requires at least APR-Util 1.3 but found ${APRUTIL_VERSION}")
+    endif()
+
     if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
 
       if(APRUTIL_LIBRARIES AND APRUTIL_RUNTIME_LIBS)

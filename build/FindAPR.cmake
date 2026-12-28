@@ -251,6 +251,11 @@ if(NOT _apru_include_only_utilities)
     VERSION_VAR APR_VERSION)
 
   if(APR_FOUND)
+    if(APR_VERSION VERSION_LESS "1.3.0")
+      message(FATAL_ERROR
+        "Serf requires at least APR 1.3 but found ${APR_VERSION}")
+    endif()
+
     if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
 
       if(APR_LIBRARIES AND APR_RUNTIME_LIBS)
