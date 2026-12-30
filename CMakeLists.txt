@@ -166,7 +166,6 @@ list(APPEND SOURCES
     "buckets/dechunk_buckets.c"
     "buckets/deflate_buckets.c"
     "buckets/event_buckets.c"
-    "buckets/fcgi_buckets.c"
     "buckets/file_buckets.c"
     "buckets/headers_buckets.c"
     "buckets/hpack_buckets.c"
@@ -183,8 +182,6 @@ list(APPEND SOURCES
     "buckets/socket_buckets.c"
     "buckets/split_buckets.c"
     "buckets/ssl_buckets.c"
-    "protocols/fcgi_protocol.c"
-    "protocols/fcgi_stream.c"
     "protocols/http2_protocol.c"
     "protocols/http2_stream.c"
 )

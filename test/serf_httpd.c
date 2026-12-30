@@ -249,11 +249,7 @@ static apr_status_t client_accept(serf_context_t *ctx,
     if (status)
         return status;
 
-    if (lctx->proto && !strcmp(lctx->proto, "fcgi")) {
-        serf_incoming_set_framing_type(client,
-                                       SERF_CONNECTION_FRAMING_TYPE_FCGI);
-    }
-    else if (lctx->proto && !strcmp(lctx->proto, "h2c")) {
+    if (lctx->proto && !strcmp(lctx->proto, "h2c")) {
         serf_incoming_set_framing_type(client,
                                        SERF_CONNECTION_FRAMING_TYPE_HTTP2);
     }

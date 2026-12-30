@@ -11,7 +11,6 @@ Apache Serf 2.0.0 [2026-xx-xx, from /tags/2.0.0, r19xxxxx]
   User-defined authentication schemes (r1927627)
   Support for OCSP request generation and validation (r1830823)
   Support for BROTLI decompression (r1786654)
-  Support for FCGI protocol (r1714736 et al.)
   Support for HTTP/2 protocol (r1709274 et al.)
   Add CRL support for OpenSSL (r1699867)
   Add DISABLE_LOGGING build flag to disable logging at compile time (r1699761)
