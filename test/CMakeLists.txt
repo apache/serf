@@ -70,7 +70,6 @@ set(SIMPLE_TEST_TARGETS
     "serf_response"
     "serf_request"
     "serf_httpd"
-    "serf_bwtp"
 )
 if(APR_HAS_THREADS)
   list(APPEND SIMPLE_TEST_TARGETS "serf_spider")

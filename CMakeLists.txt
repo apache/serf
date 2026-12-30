@@ -161,7 +161,6 @@ list(APPEND SOURCES
     "buckets/barrier_buckets.c"
     "buckets/brotli_buckets.c"
     "buckets/buckets.c"
-    "buckets/bwtp_buckets.c"
     "buckets/chunk_buckets.c"
     "buckets/copy_buckets.c"
     "buckets/dechunk_buckets.c"

@@ -871,7 +871,6 @@ TEST_PROGRAMS = [
     'serf_request',
     'serf_httpd',
     'test_all',
-    'serf_bwtp',
     ]
 if apr_has_threads:
   TEST_PROGRAMS.append("serf_spider")
