@@ -1,4 +1,4 @@
-Apache Serf 1.5.0 [2026-xx-xx, from /tags/1.5.0, r19xxxxx]
+Apache Serf 2.0.0 [2026-xx-xx, from /tags/2.0.0, r19xxxxx]
 
   Features
   --------
@@ -17,6 +17,7 @@ Apache Serf 1.5.0 [2026-xx-xx, from /tags/1.5.0, r19xxxxx]
   Add DISABLE_LOGGING build flag to disable logging at compile time (r1699761)
   Logging that can be configured at runtime (r1699757)
   Implement serf_mmap_peek (r1699685)
+  Removed support for BWTP (r1943093)
 
   New error codes:
    - SERF_ERROR_SSL_SETUP_FAILED (r1699836)
