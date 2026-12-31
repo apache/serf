@@ -36,8 +36,6 @@
 #include <apr_strings.h>
 #include "apr_env.h"
 
-#include "serf.h"
-
 #include "test_serf.h"
 
 /*****************************************************************************/

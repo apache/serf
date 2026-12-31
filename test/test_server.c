@@ -25,8 +25,6 @@
 #include <apr_strings.h>
 #include <apr_version.h>
 
-#include "serf.h"
-
 #include "test_serf.h"
 
 static apr_status_t client_setup(apr_socket_t *skt,

@@ -25,6 +25,7 @@
 #include <apr_pools.h>
 #include <apr_uri.h>
 
+#define SERF_DEPRECATED  /* Suppress deprecation warnings from tests. */
 #include "serf.h"
 
 #include "CuTest.h"

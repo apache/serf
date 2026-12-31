@@ -729,7 +729,11 @@ int serf_ssl_cert_depth(
 /**
  * Extract the fields of the issuer in a table with keys (E, CN, OU, O, L,
  * ST and C). The returned table will be allocated in @a pool.
+ *
+ * @deprecated Provided for backward compatibility with the 1.3 API.
+ * @see serf_ssl_cert_issuer_dn()
  */
+SERF_DEPRECATED
 apr_hash_t *serf_ssl_cert_issuer(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool);
@@ -737,7 +741,11 @@ apr_hash_t *serf_ssl_cert_issuer(
 /**
  * Extract the fields of the subject in a table with keys (E, CN, OU, O, L,
  * ST and C). The returned table will be allocated in @a pool.
+ *
+ * @deprecated Provided for backward compatibility with the 1.3 API.
+ * @see serf_ssl_cert_info()
  */
+SERF_DEPRECATED
 apr_hash_t *serf_ssl_cert_subject(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool);
@@ -748,14 +756,6 @@ apr_hash_t *serf_ssl_cert_subject(
  * The returned table will be allocated in @a pool.
  */
 apr_hash_t *serf_ssl_cert_certificate(
-    const serf_ssl_certificate_t *cert,
-    apr_pool_t *pool);
-
-/**
- * Like serf_ssl_cert_export2() but uses a single pool for both the
- * result and temporary allocations.
- */
-const char *serf_ssl_cert_export(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool);
 
@@ -771,6 +771,17 @@ const char *serf_ssl_cert_export2(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *result_pool,
     apr_pool_t *scratch_pool);
+
+/**
+ * Like serf_ssl_cert_export2() but uses a single pool for both the
+ * result and temporary allocations.
+ *
+ * @deprecated Provided for backward compatibility with the 1.3 API.
+ */
+SERF_DEPRECATED
+const char *serf_ssl_cert_export(
+    const serf_ssl_certificate_t *cert,
+    apr_pool_t *pool);
 
 /**
  * Import a certificate from a base64-encoded, zero-terminated string.

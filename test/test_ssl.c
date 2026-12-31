@@ -31,10 +31,8 @@
 #include <openssl/ocsp.h>
 #endif
 
-#include "serf.h"
-#include "serf_bucket_types.h"
-
 #include "test_serf.h"
+#include "serf_bucket_types.h"
 
 /* The OPENSSL_VERSION_PREREQ macro is only available from 3.0 onwards,
    so we'll "backport" it here for older versions. */

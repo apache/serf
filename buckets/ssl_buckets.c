@@ -2753,6 +2753,7 @@ int serf_ssl_cert_depth(const serf_ssl_certificate_t *cert)
 }
 
 
+/* DEPRECATED */
 apr_hash_t *serf_ssl_cert_issuer(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool)
@@ -2766,6 +2767,7 @@ apr_hash_t *serf_ssl_cert_issuer(
 }
 
 
+/* DEPRECATED */
 apr_hash_t *serf_ssl_cert_subject(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool)
@@ -2845,6 +2847,7 @@ apr_hash_t *serf_ssl_cert_certificate(
 }
 
 
+/* DEPRECATED */
 const char *serf_ssl_cert_export(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool)

@@ -25,8 +25,6 @@
 #include <apr_strings.h>
 #include <apr_version.h>
 
-#include "serf.h"
-
 #include "test_serf.h"
 
 /* Validate that requests are sent and completed in the order of creation. */

@@ -44,6 +44,22 @@
 extern "C" {
 #endif
 
+/**
+ * Macro used to mark deprecated functions.
+ *
+ * @since New in 1.5.
+ */
+#ifndef SERF_DEPRECATED
+#  if defined(__GNUC__) \
+       && (__GNUC__ >= 4 || (__GNUC__ == 3 && __GNUC_MINOR__ >= 1))
+#    define SERF_DEPRECATED __attribute__((deprecated))
+#  elif defined(_MSC_VER) && _MSC_VER >= 1300
+#    define SERF_DEPRECATED __declspec(deprecated)
+#  else
+#    define SERF_DEPRECATED
+#  endif
+#endif
+
 /* Forward declare some structures */
 typedef struct serf_context_t serf_context_t;
 
@@ -783,6 +799,7 @@ typedef apr_status_t (*serf_incoming_request_setup_t)(
     apr_pool_t *pool);
 
 /* ### Deprecated: can't do anything with request */
+SERF_DEPRECATED
 typedef apr_status_t(*serf_incoming_request_cb_t)(
   serf_context_t *ctx,
   serf_incoming_request_t *req,
@@ -791,6 +808,7 @@ typedef apr_status_t(*serf_incoming_request_cb_t)(
 
 /* ### Deprecated: Misses ssl support and actual
        request handling. */
+SERF_DEPRECATED
 apr_status_t serf_incoming_create(
     serf_incoming_t **client,
     serf_context_t *ctx,
