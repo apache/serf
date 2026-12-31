@@ -2706,46 +2706,6 @@ pstrdup_escape_nul_bytes(const char *buf, apr_size_t len, apr_pool_t *pool)
     return ret;
 }
 
-/* Helper for convert_X509_NAME_to_table() */
-static void
-set_X500_name_entry(const_X509_NAME_p org, int nid,
-                    const char *key, apr_hash_t *tgt,
-                    apr_pool_t *pool)
-{
-    const ASN1_STRING *const asn1 = get_first_name_entry_data(org, nid);
-    if (asn1) {
-        const char *const data = (const char*)ASN1_STRING_get0_data(asn1);
-        const apr_size_t length = ASN1_STRING_get_length(asn1);
-        const char *const esc = pstrdup_escape_nul_bytes(data, length, pool);
-        if (esc != NULL)
-            apr_hash_set(tgt, key, APR_HASH_KEY_STRING, esc);
-    }
-}
-
-/* Creates a hash_table with keys (E, CN, OU, O, L, ST and C). Any NUL bytes in
-   these fields in the certificate will be escaped as \00.
-
-   FIXME: This function will only store the FIRST instance of a NID into the
-          hash table. Other instances will be ignored. In other words,
-          serf_ssl_cert_issuer() and serf_ssl_cert_subject() return incomplete
-          data. We need a better public API for this.
-*/
-static apr_hash_t *
-convert_X509_NAME_to_table(const_X509_NAME_p org, apr_pool_t *pool)
-{
-    apr_hash_t *tgt = apr_hash_make(pool);
-
-    set_X500_name_entry(org, NID_commonName, "CN", tgt, pool);
-    set_X500_name_entry(org, NID_pkcs9_emailAddress, "E", tgt, pool);
-    set_X500_name_entry(org, NID_organizationalUnitName, "OU", tgt, pool);
-    set_X500_name_entry(org, NID_organizationName, "O", tgt, pool);
-    set_X500_name_entry(org, NID_localityName, "L", tgt, pool);
-    set_X500_name_entry(org, NID_stateOrProvinceName, "ST", tgt, pool);
-    set_X500_name_entry(org, NID_countryName, "C", tgt, pool);
-
-    return tgt;
-}
-
 
 int serf_ssl_cert_depth(const serf_ssl_certificate_t *cert)
 {
@@ -2753,31 +2713,124 @@ int serf_ssl_cert_depth(const serf_ssl_certificate_t *cert)
 }
 
 
-/* DEPRECATED */
-apr_hash_t *serf_ssl_cert_issuer(
+static const char *
+name_entry_string(const X509_NAME_ENTRY *entry, apr_pool_t *pool)
+{
+    const ASN1_STRING *const asn1 = X509_NAME_ENTRY_get_data(entry);
+    if (asn1) {
+        const char *const data = (const char*)ASN1_STRING_get0_data(asn1);
+        const apr_size_t length = ASN1_STRING_get_length(asn1);
+        return pstrdup_escape_nul_bytes(data, length, pool);
+    }
+
+    return NULL;
+}
+
+static serf_ssl_cert_dn_t *construct_dn(
+    const_X509_NAME_p name,
+    apr_pool_t *result_pool,
+    apr_pool_t *scratch_pool)
+{
+    const int count = X509_NAME_entry_count(name);
+    serf_ssl_cert_dn_t *dn;
+    int i;
+
+    if (count <= 0)
+        return NULL;
+
+    dn = apr_pcalloc(result_pool, sizeof(*dn));
+    dn->rdn = apr_array_make(result_pool, count, sizeof(serf_ssl_cert_rdn_t));
+
+    for (i = 0; i < count; ++i)
+    {
+        const X509_NAME_ENTRY *const entry = X509_NAME_get_entry(name, i);
+
+        if (entry) {
+            const ASN1_OBJECT *const obj = X509_NAME_ENTRY_get_object(entry);
+            const char *const value = name_entry_string(entry, result_pool);
+            const int nid = obj ? OBJ_obj2nid(obj) : NID_undef;
+            serf_ssl_cert_rdn_t *rdn;
+            const char *key;
+
+            if (!obj || !value || nid == NID_undef)
+                continue;
+
+            switch (nid)
+            {
+            case NID_countryName:
+                key = SERF_SSL_CERT_RDN_COUNTRY_NAME;
+                if (!dn->country)
+                    dn->country = value;
+                break;
+            case NID_stateOrProvinceName:
+                key = SERF_SSL_CERT_RDN_STATE_OR_PROVINCE_NAME;
+                if (!dn->state_or_province)
+                    dn->state_or_province = value;
+                break;
+            case NID_localityName:
+                key = SERF_SSL_CERT_RDN_LOCALITY_NAME;
+                if (!dn->locality)
+                    dn->locality = value;
+                break;
+            case NID_organizationName:
+                key = SERF_SSL_CERT_RDN_ORGANIZATION_NAME;
+                if (!dn->organization)
+                    dn->organization = value;
+                break;
+            case NID_organizationalUnitName:
+                key = SERF_SSL_CERT_RDN_ORGANIZATIONAL_UNIT_NAME;
+                if (!dn->organizational_unit)
+                    dn->organizational_unit = value;
+                break;
+            case NID_commonName:
+                key = SERF_SSL_CERT_RDN_COMMON_NAME;
+                if (!dn->common_name)
+                    dn->common_name = value;
+                break;
+            case NID_pkcs9_emailAddress:
+                key = SERF_SSL_CERT_RDN_EMAIL_ADDRESS;
+                if (!dn->email)
+                    dn->email = value;
+                break;
+            default:
+                key = apr_psprintf(result_pool, "#%d", nid);
+            }
+
+            rdn = &APR_ARRAY_PUSH(dn->rdn, serf_ssl_cert_rdn_t);
+            rdn->type = key;
+            rdn->value = value;
+        }
+    }
+
+    return dn;
+}
+
+
+serf_ssl_cert_dn_t *serf_ssl_cert_issuer_dn(
     const serf_ssl_certificate_t *cert,
-    apr_pool_t *pool)
+    apr_pool_t *result_pool,
+    apr_pool_t *scratch_pool)
 {
     const_X509_NAME_p issuer = X509_get_issuer_name(cert->ssl_cert);
 
     if (!issuer)
         return NULL;
 
-    return convert_X509_NAME_to_table(issuer, pool);
+    return construct_dn(issuer, result_pool, scratch_pool);
 }
 
 
-/* DEPRECATED */
-apr_hash_t *serf_ssl_cert_subject(
+serf_ssl_cert_dn_t *serf_ssl_cert_subject_dn(
     const serf_ssl_certificate_t *cert,
-    apr_pool_t *pool)
+    apr_pool_t *result_pool,
+    apr_pool_t *scratch_pool)
 {
     const_X509_NAME_p subject = X509_get_subject_name(cert->ssl_cert);
 
     if (!subject)
         return NULL;
 
-    return convert_X509_NAME_to_table(subject, pool);
+    return construct_dn(subject, result_pool, scratch_pool);
 }
 
 
@@ -2844,15 +2897,6 @@ apr_hash_t *serf_ssl_cert_certificate(
       apr_hash_set(tgt, "OCSP", APR_HASH_KEY_STRING, ocsp_arr);
 
     return tgt;
-}
-
-
-/* DEPRECATED */
-const char *serf_ssl_cert_export(
-    const serf_ssl_certificate_t *cert,
-    apr_pool_t *pool)
-{
-    return serf_ssl_cert_export2(cert, pool, pool);
 }
 
 const char *serf_ssl_cert_export2(

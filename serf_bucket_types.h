@@ -23,6 +23,7 @@
 
 #include <apr_mmap.h>
 #include <apr_hash.h>
+#include <apr_tables.h>
 
 /* this header and serf.h refer to each other, so take a little extra care */
 #ifndef SERF_H
@@ -727,6 +728,91 @@ int serf_ssl_cert_depth(
     const serf_ssl_certificate_t *cert);
 
 /**
+ * Relative distinguished name, a component of the certificate subject
+ * or issuer distinguished name.
+ *
+ * @since New in 1.5.
+ */
+typedef struct serf_ssl_cert_rdn_t
+{
+    /**
+     * The RDN type. Will be one of the @c SERF_SSL_CERT_RDN_* constants
+     * or "#" followed by the numeric value of the X.509 Name Identifier
+     * (NID).
+     */
+    const char *type;
+
+    /**
+     * The value of this RDN. Any nul bytes in the value are escaped
+     * as "\00", a backslash and two zero digits. The rest of the value
+     * is not interpreted in any way.
+     *
+     * @note The value has the same format as those returned by
+     *       serf_ssl_cert_issuer() and serf_ssl_cert_subject().
+     */
+    const char *value;
+} serf_ssl_cert_rdn_t;
+
+#define SERF_SSL_CERT_RDN_COUNTRY_NAME             "C"
+#define SERF_SSL_CERT_RDN_STATE_OR_PROVINCE_NAME   "ST"
+#define SERF_SSL_CERT_RDN_LOCALITY_NAME            "L"
+#define SERF_SSL_CERT_RDN_ORGANIZATION_NAME        "O"
+#define SERF_SSL_CERT_RDN_ORGANIZATIONAL_UNIT_NAME "OU"
+#define SERF_SSL_CERT_RDN_COMMON_NAME              "CN"
+#define SERF_SSL_CERT_RDN_EMAIL_ADDRESS            "emailAddress"
+
+/**
+ * Distinguished name, a certificate issuer or subject.
+ *
+ * @since New in 1.5.
+ */
+typedef struct serf_ssl_cert_dn_t
+{
+    /**
+     * Array of @c serf_ssl_cert_rdn_t in the same order as they appear
+     * in the certificate.
+     */
+    apr_array_header_t *rdn;
+
+    /** The first country name in the DN, or @c NULL */
+    const char *country;
+
+    /** The first state or province name in the DN, or @c NULL */
+    const char *state_or_province;
+
+    /** The first locality name in the DN, or @c NULL */
+    const char *locality;
+
+    /** The first organization name in the DN, or @c NULL */
+    const char *organization;
+
+    /** The first organizational unit name in the DN, or @c NULL */
+    const char *organizational_unit;
+
+    /** The first common name in the DN, or @c NULL */
+    const char *common_name;
+
+    /** The first e-mail address in the DN, or @c NULL */
+    const char *email;
+} serf_ssl_cert_dn_t;
+
+/**
+ * Get the certificate issuer distinguished name.
+ * Unlike serf_ssl_cert_issuer(), this function extracts the
+ * whiole DN, not just the first instance of selected fields.
+ * Returns @c NULL if the certificate does not have an issuer.
+ *
+ * The returned distinguished name is allocated in @a result_pool.
+ * Uses @a scratch_pool for temporary allocations.
+ *
+ * @since New in 1.5.
+ */
+serf_ssl_cert_dn_t *serf_ssl_cert_issuer_dn(
+    const serf_ssl_certificate_t *cert,
+    apr_pool_t *result_pool,
+    apr_pool_t *scratch_pool);
+
+/**
  * Extract the fields of the issuer in a table with keys (E, CN, OU, O, L,
  * ST and C). The returned table will be allocated in @a pool.
  *
@@ -737,6 +823,22 @@ SERF_DEPRECATED
 apr_hash_t *serf_ssl_cert_issuer(
     const serf_ssl_certificate_t *cert,
     apr_pool_t *pool);
+
+/**
+ * Get the certificate issuer distinguished name.
+ * Unlike serf_ssl_cert_subject(), this function extracts the
+ * whiole DN, not just the first instance of selected fields.
+ * Returns @c NULL if the certificate does not have a subject.
+ *
+ * The returned distinguished name is allocated in @a result_pool.
+ * Uses @a scratch_pool for temporary allocations.
+ *
+ * @since New in 1.5.
+ */
+serf_ssl_cert_dn_t *serf_ssl_cert_subject_dn(
+    const serf_ssl_certificate_t *cert,
+    apr_pool_t *result_pool,
+    apr_pool_t *scratch_pool);
 
 /**
  * Extract the fields of the subject in a table with keys (E, CN, OU, O, L,

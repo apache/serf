@@ -130,15 +130,19 @@ static apr_status_t ignore_all_cert_errors(void *data, int failures,
 }
 
 static char *
-convert_organisation_to_str(apr_hash_t *org, apr_pool_t *pool)
+convert_organisation_to_str(serf_ssl_cert_dn_t *dn, apr_pool_t *pool)
 {
-    return apr_psprintf(pool, "%s, %s, %s, %s, %s (%s)",
-                        (char*)apr_hash_get(org, "OU", APR_HASH_KEY_STRING),
-                        (char*)apr_hash_get(org, "O", APR_HASH_KEY_STRING),
-                        (char*)apr_hash_get(org, "L", APR_HASH_KEY_STRING),
-                        (char*)apr_hash_get(org, "ST", APR_HASH_KEY_STRING),
-                        (char*)apr_hash_get(org, "C", APR_HASH_KEY_STRING),
-                        (char*)apr_hash_get(org, "E", APR_HASH_KEY_STRING));
+    const char *sep = "";
+    char *str = "";
+    int i;
+
+    for (i = 0; i < dn->rdn->nelts; ++i)
+    {
+        serf_ssl_cert_rdn_t *rdn = &APR_ARRAY_IDX(dn->rdn, i, serf_ssl_cert_rdn_t);
+        str = apr_psprintf(pool, "%s%s%s=%s", str, sep, rdn->type, rdn->value);
+        sep = ", ";
+    }
+    return str;
 }
 
 static apr_status_t print_certs(void *data, int failures, int error_depth,
@@ -160,16 +164,17 @@ static apr_status_t print_certs(void *data, int failures, int error_depth,
 
     while ((current = *certs) != NULL)
     {
-        apr_hash_t *issuer, *subject, *serf_cert;
+        serf_ssl_cert_dn_t *issuer, *subject;
+        apr_hash_t *serf_cert;
         apr_array_header_t *san;
 
-        subject = serf_ssl_cert_subject(current, pool);
-        issuer = serf_ssl_cert_issuer(current, pool);
+        subject = serf_ssl_cert_subject_dn(current, pool, pool);
+        issuer = serf_ssl_cert_issuer_dn(current, pool, pool);
         serf_cert = serf_ssl_cert_certificate(current, pool);
 
         fprintf(stderr, "\n-----BEGIN CERTIFICATE-----\n");
         fprintf(stderr, "Hostname: %s\n",
-                (const char *)apr_hash_get(subject, "CN", APR_HASH_KEY_STRING));
+                subject->common_name ? subject->common_name : "");
         fprintf(stderr, "Sha1: %s\n",
                 (const char *)apr_hash_get(serf_cert, "sha1", APR_HASH_KEY_STRING));
         fprintf(stderr, "Valid from: %s\n",
@@ -187,7 +192,7 @@ static apr_status_t print_certs(void *data, int failures, int error_depth,
             }
         }
 
-        fprintf(stderr, "%s\n", serf_ssl_cert_export(current, pool));
+        fprintf(stderr, "%s\n", serf_ssl_cert_export2(current, pool, pool));
         fprintf(stderr, "-----END CERTIFICATE-----\n");
         ++certs;
     }

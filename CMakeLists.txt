@@ -166,6 +166,7 @@ list(APPEND SOURCES
     "buckets/copy_buckets.c"
     "buckets/dechunk_buckets.c"
     "buckets/deflate_buckets.c"
+    "buckets/deprecated.c"
     "buckets/event_buckets.c"
     "buckets/fcgi_buckets.c"
     "buckets/file_buckets.c"
