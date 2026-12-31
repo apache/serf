@@ -21,7 +21,7 @@
 #include <apr_hash.h>
 #include <apr_strings.h>
 
-#define SERF_DEPRECATED  /* Suppress deprecation warnings on this file. */
+#define SERF_DEPRECATED  /* Suppress deprecation warnings in this file. */
 #include "serf_bucket_types.h"
 
 
@@ -39,7 +39,7 @@ const char *serf_ssl_cert_export(
    NOTE: This function will only store the FIRST instance of a NID into the
          hash table. Other instances will be ignored. In other words,
          serf_ssl_cert_issuer() and serf_ssl_cert_subject() return incomplete
-         data. This is why they are depreceted.
+         data. This is why they are deprecated.
 */
 static apr_hash_t *
 convert_dn_to_table(const serf_ssl_cert_dn_t *dn, apr_pool_t *pool)

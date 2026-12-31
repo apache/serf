@@ -20,7 +20,7 @@
 
 #include <apr_pools.h>
 
-#define SERF_DEPRECATED  /* Suppress deprecation warnings on this file. */
+#define SERF_DEPRECATED  /* Suppress deprecation warnings in this file. */
 #include "serf.h"
 
 #include "serf_private.h"
