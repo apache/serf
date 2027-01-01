@@ -736,8 +736,12 @@ int serf_ssl_cert_depth(
 typedef struct serf_ssl_cert_rdn_t
 {
     /**
-     * The RDN type. Will be one of the @c SERF_SSL_CERT_RDN_* constants
-     * or "#" followed by the numeric value of the X.509 Name Identifier
+     * The RDN type. Will be one of the @c SERF_SSL_CERT_RDN_* constants.
+     * An OID that we don't have an explicit constant for is represented by
+     * its standard short names or, if that's not defined, by its long name
+     * (see for example the short "CN" vs. the long "emailAddress", below).
+     * If neither the short nor the long name are defined for an OID, we
+     * use "#" followed by the numeric value of the X.509 Name Identifier
      * (NID).
      */
     const char *type;
@@ -774,26 +778,40 @@ typedef struct serf_ssl_cert_dn_t
      */
     apr_array_header_t *rdn;
 
-    /** The first country name in the DN, or @c NULL */
+    /** The first country name in the DN, or @c NULL. */
     const char *country;
+    /** The number of country names in the DN */
+    unsigned country_count;
 
-    /** The first state or province name in the DN, or @c NULL */
+    /** The first state or province name in the DN, or @c NULL. */
     const char *state_or_province;
+    /** The number of state or province names in the DN */
+    unsigned state_or_province_count;
 
-    /** The first locality name in the DN, or @c NULL */
+    /** The first locality name in the DN, or @c NULL. */
     const char *locality;
+    /** The number of locality names in the DN */
+    unsigned locality_count;
 
-    /** The first organization name in the DN, or @c NULL */
+    /** The first organization name in the DN, or @c NULL. */
     const char *organization;
+    /** The number of organization names in the DN */
+    unsigned organization_count;
 
-    /** The first organizational unit name in the DN, or @c NULL */
+    /** The first organizational unit name in the DN, or @c NULL. */
     const char *organizational_unit;
+    /** The number of organizational unit names in the DN */
+    unsigned organizational_unit_count;
 
-    /** The first common name in the DN, or @c NULL */
+    /** The first common name in the DN, or @c NULL. */
     const char *common_name;
+    /** The number of common names in the DN */
+    unsigned common_name_count;
 
-    /** The first e-mail address in the DN, or @c NULL */
+    /** The first e-mail address in the DN, or @c NULL. */
     const char *email;
+    /** The number of e-mail addresses in the DN */
+    unsigned email_count;
 } serf_ssl_cert_dn_t;
 
 /**

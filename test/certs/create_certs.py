@@ -119,8 +119,8 @@ def create_crl(revokedcert, cakey, cacert, crlfile):
 
 # subjectAltName
 def create_cert(subjectkey, certfile, issuer=None, issuerkey=None, country='',
-                state='', city='', org='', ou='', cn='', email='', ca=False,
-                not_before=NOT_BEFORE, not_after=NOT_AFTER,
+                state='', city='', org='', ou='', cn='', email='', gn='', sn='',
+                ca=False, not_before=NOT_BEFORE, not_after=NOT_AFTER,
                 subjectAltName=None, ocsp_responder_url=None, ocsp_signer=False):
     '''
     Create a X509 signed certificate.
@@ -145,6 +145,13 @@ def create_cert(subjectkey, certfile, issuer=None, issuerkey=None, country='',
         subject.append(NameAttribute(NameOID.COMMON_NAME, cn))
     if email:
         subject.append(NameAttribute(NameOID.EMAIL_ADDRESS, email))
+    if (gn):
+        if not isinstance(gn, (list, tuple)):
+            gn = [gn]
+        for value in gn:
+            subject.append(NameAttribute(NameOID.GIVEN_NAME, value))
+    if (sn):
+        subject.append(NameAttribute(NameOID.SURNAME, sn))
 
     pubkey = subjectkey.public_key()
     builder = (CertificateBuilder()
@@ -301,6 +308,7 @@ if __name__ == '__main__':
                              country='BE', state='Antwerp', city='Mechelen',
                              org='In Serf we trust, Inc.',
                              ou='Test Suite Client', cn='Serf Client',
+                             gn=('Serf', 'Franz', 'Josef'), sn='Client',
                              email='serfclient@example.com')
 
     clientpkcs12 = create_pkcs12(b'serfclient', clientkey, clientcert, cacert,

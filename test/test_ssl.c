@@ -160,6 +160,71 @@ static void test_ssl_cert_issuer(CuTest *tc)
                       apr_hash_get(issuer, "E", APR_HASH_KEY_STRING));
 }
 
+/* Test that reading the client certificate subject returns all name fields. */
+static void test_ssl_cert_subject_dn(CuTest *tc)
+{
+    test_baton_t *tb = tc->testBaton;
+    serf_ssl_certificate_t *cert = NULL;
+    serf_ssl_cert_dn_t *subject;
+    unsigned gn_count = 0;
+    unsigned sn_count = 0;
+    apr_status_t status;
+    int i;
+
+    status = serf_ssl_load_cert_file(
+        &cert, get_srcdir_file(tb->pool, "test/certs/serfclientcert.pem"),
+        tb->pool);
+
+    CuAssertIntEquals(tc, APR_SUCCESS, status);
+    CuAssertPtrNotNull(tc, cert);
+
+    subject = serf_ssl_cert_subject_dn(cert, tb->pool, tb->pool);
+    CuAssertPtrNotNull(tc, subject);
+
+    CuAssertStrEquals(tc, "Serf Client", subject->common_name);
+    CuAssertStrEquals(tc, "Test Suite Client", subject->organizational_unit);
+    CuAssertStrEquals(tc, "In Serf we trust, Inc.", subject->organization);
+    CuAssertStrEquals(tc, "Mechelen", subject->locality);
+    CuAssertStrEquals(tc, "Antwerp", subject->state_or_province);
+    CuAssertStrEquals(tc, "BE", subject->country);
+    CuAssertStrEquals(tc, "serfclient@example.com", subject->email);
+
+    CuAssertIntEquals(tc, 1, subject->common_name_count);
+    CuAssertIntEquals(tc, 1, subject->organizational_unit_count);
+    CuAssertIntEquals(tc, 1, subject->organization_count);
+    CuAssertIntEquals(tc, 1, subject->locality_count);
+    CuAssertIntEquals(tc, 1, subject->state_or_province_count);
+    CuAssertIntEquals(tc, 1, subject->country_count);
+    CuAssertIntEquals(tc, 1, subject->email_count);
+
+    for (i = 0; i < subject->rdn->nelts; ++i)
+    {
+        const serf_ssl_cert_rdn_t *const rdn =
+            &APR_ARRAY_IDX(subject->rdn, i, serf_ssl_cert_rdn_t);
+
+        if (0 == strcmp(rdn->type, "GN"))
+        {
+            ++gn_count;
+            switch (gn_count)
+            {
+            case 1: CuAssertStrEquals(tc, "Serf", rdn->value); break;
+            case 2: CuAssertStrEquals(tc, "Franz", rdn->value); break;
+            case 3: CuAssertStrEquals(tc, "Josef", rdn->value); break;
+            }
+        }
+        else if (0 == strcmp(rdn->type, "SN"))
+        {
+            ++sn_count;
+            switch (sn_count)
+            {
+            case 1: CuAssertStrEquals(tc, "Client", rdn->value); break;
+            }
+        }
+    }
+    CuAssertIntEquals(tc, 3, gn_count);
+    CuAssertIntEquals(tc, 1, sn_count);
+}
+
 /* Test that reading the notBefore,notAfter,sha1 fingerprint and subjectAltNames
    from a custom CA certificate file works. */
 static void test_ssl_cert_certificate(CuTest *tc)
@@ -182,7 +247,7 @@ static void test_ssl_cert_certificate(CuTest *tc)
     kv = serf_ssl_cert_certificate(cert, tb->pool);
     CuAssertPtrNotNull(tc, kv);
 
-    CuAssertStrEquals(tc, "29:56:A7:47:AA:F4:41:3C:50:B5:54:FB:49:94:F2:8E:14:41:59:4F",
+    CuAssertStrEquals(tc, "8D:F7:B8:10:73:D3:EB:12:6E:EE:19:25:AD:BA:7B:AF:D2:EA:0D:25",
                       apr_hash_get(kv, "sha1", APR_HASH_KEY_STRING));
     CuAssertStrEquals(tc, "Jun 18 10:39:14 2025 GMT",
                       apr_hash_get(kv, "notBefore", APR_HASH_KEY_STRING));
@@ -2893,6 +2958,7 @@ CuSuite *test_ssl(void)
     SUITE_ADD_TEST(suite, test_ssl_load_cert_file);
     SUITE_ADD_TEST(suite, test_ssl_cert_subject);
     SUITE_ADD_TEST(suite, test_ssl_cert_issuer);
+    SUITE_ADD_TEST(suite, test_ssl_cert_subject_dn);
     SUITE_ADD_TEST(suite, test_ssl_cert_certificate);
     SUITE_ADD_TEST(suite, test_ssl_cert_export);
     SUITE_ADD_TEST(suite, test_ssl_cert_import);

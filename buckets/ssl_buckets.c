@@ -2761,39 +2761,50 @@ static serf_ssl_cert_dn_t *construct_dn(
                 key = SERF_SSL_CERT_RDN_COUNTRY_NAME;
                 if (!dn->country)
                     dn->country = value;
+                dn->country_count += 1;
                 break;
             case NID_stateOrProvinceName:
                 key = SERF_SSL_CERT_RDN_STATE_OR_PROVINCE_NAME;
                 if (!dn->state_or_province)
                     dn->state_or_province = value;
+                dn->state_or_province_count += 1;
                 break;
             case NID_localityName:
                 key = SERF_SSL_CERT_RDN_LOCALITY_NAME;
                 if (!dn->locality)
                     dn->locality = value;
+                dn->locality_count += 1;
                 break;
             case NID_organizationName:
                 key = SERF_SSL_CERT_RDN_ORGANIZATION_NAME;
                 if (!dn->organization)
                     dn->organization = value;
+                dn->organization_count += 1;
                 break;
             case NID_organizationalUnitName:
                 key = SERF_SSL_CERT_RDN_ORGANIZATIONAL_UNIT_NAME;
                 if (!dn->organizational_unit)
                     dn->organizational_unit = value;
+                dn->organizational_unit_count += 1;
                 break;
             case NID_commonName:
                 key = SERF_SSL_CERT_RDN_COMMON_NAME;
                 if (!dn->common_name)
                     dn->common_name = value;
+                dn->common_name_count += 1;
                 break;
             case NID_pkcs9_emailAddress:
                 key = SERF_SSL_CERT_RDN_EMAIL_ADDRESS;
                 if (!dn->email)
                     dn->email = value;
+                dn->email_count += 1;
                 break;
             default:
-                key = apr_psprintf(result_pool, "#%d", nid);
+                key = OBJ_nid2sn(nid);
+                if (!key)
+                    key = OBJ_nid2ln(nid);
+                if (!key)
+                    key = apr_psprintf(result_pool, "#%d", nid);
             }
 
             rdn = &APR_ARRAY_PUSH(dn->rdn, serf_ssl_cert_rdn_t);
