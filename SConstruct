@@ -326,7 +326,7 @@ pkgdir = '$LIBDIR/pkgconfig'
 
 # This version string is used in the dynamic library name, and for Mac OS X also
 # for the compatibility_version option in the .dylib.
-soversion = '%d.%d.%d' % (MAJOR, MINOR, 0)
+soversion = '%d' % (MAJOR,)
 libversion = '%d.%d.%d' % (MAJOR, MINOR, PATCH)
 if sys.platform != 'sunos5':
   env['SHLIBVERSION'] = soversion
@@ -336,7 +336,7 @@ if sys.platform != 'sunos5':
 # the current_version and compatibility_version options.
 if sys.platform == 'darwin':
   env.Append(LINKFLAGS=['-Wl,-current_version,' + libversion,
-                        '-Wl,-compatibility_version,' + soversion])
+                        '-Wl,-compatibility_version,%d.%d.0' % (MAJOR, MINOR)])
 
 LIBNAME   = '%sserf-%d' % (env['LIBPREFIX'], MAJOR)
 if sys.platform == 'win32':

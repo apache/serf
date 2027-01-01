@@ -31,6 +31,9 @@ elseif(${CMAKE_SYSTEM_NAME} MATCHES  "Darwin")
   set(SERF_UNIX TRUE)
   set(SERF_DARWIN TRUE)
   set(SERF_ELF_TARGET FALSE)
+  # On Darwin, SERF_SOVERSION defines the Mach-O compatibility version.
+  # Use the major and minor version numbers for this.
+  set(SERF_SOVERSION "${SERF_MAJOR_VERSION}.${SERF_MINOR_VERSION}.0")
   if(NOT RELATIVE_RPATH)
     set(CMAKE_MACOSX_RPATH FALSE)
   endif()
@@ -69,6 +72,11 @@ string(TOLOWER ${CMAKE_SYSTEM_PROCESSOR} _arch)
 string(TOLOWER ${CMAKE_SYSTEM_NAME} _system)
 string(TOLOWER ${CMAKE_SYSTEM_VERSION} _version)
 set(SERF_TARGET "${_arch}-${_system}${_version}")
+
+# All other platforms use only the major number for the SOVERSION.
+if(NOT DEFINED SERF_SOVERSION)
+  set(SERF_SOVERSION "${SERF_MAJOR_VERSION}")
+endif()
 
 # Check if the target uses the ELF object format. We've explicitly set this to
 # FALSE on Windows and Darwin; on other platforms, we build an executable file
