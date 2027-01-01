@@ -799,7 +799,9 @@ typedef apr_status_t (*serf_incoming_request_setup_t)(
     apr_pool_t *pool);
 
 /* ### Deprecated: can't do anything with request */
-SERF_DEPRECATED
+/* ### Do not tag with SERF_DEPRECATED because some compilers will
+       warn every time serf.h is included, because of the usage in
+       serf_incoming_create() */
 typedef apr_status_t(*serf_incoming_request_cb_t)(
   serf_context_t *ctx,
   serf_incoming_request_t *req,
